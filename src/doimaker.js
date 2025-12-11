@@ -611,6 +611,8 @@ class Ato extends DoiEntity {
   get declaracoes() {
     const declaracoes = [];
     const doiList = this.imoveisList;
+    // for saving incomplete forms
+    if (doiList.length < 1) doiList.push({ doi:{} }); 
     const atoDoi = {};
     for (const propName of Object.keys(doiDefs[this.schemaName])) {
       if (this[propName].value != 0
@@ -772,9 +774,20 @@ class DoiMaker {
   }
 
   get json() { return JSON.stringify(this.object); }
-  save() { saveObject(this.object,"draftDoi"); }
+//  save() {
+//    saveObject(this.object,"draftDoi");
+//  }
+  save() {
+    const json = JSON.stringify(this.object);
+    console.log(json);
+    localStorage.setItem("draftDoi", json);
+    console.log("Saved.");
+  }
   download() { downloadObject(this.object,"doi.json"); }
-  resume() { this.load(loadObject("draftDoi").declaracoes); }
+  resume() {
+    this.load(loadObject("draftDoi").declaracoes);
+    console.log("Resumed.");
+  }
   async upload() {
     const file = this.filePicker.file;
     if (!file) {
