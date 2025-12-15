@@ -612,7 +612,9 @@ class Ato extends DoiEntity {
     const declaracoes = [];
     const doiList = this.imoveisList;
     // for saving incomplete forms
-    if (doiList.length < 1) doiList.push({ doi:{} }); 
+    if (doiList.length < 1) doiList.push({
+      doi:{ alienantes:[], adquirentes:[] }
+    }); 
     const atoDoi = {};
     for (const propName of Object.keys(doiDefs[this.schemaName])) {
       if (this[propName].value != 0
