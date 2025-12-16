@@ -256,6 +256,14 @@ class ControlButton extends UIComponent {
     }
   }
   trigger() { this.html.click(); }
+  flashSuccess() {
+    this.html.classList.add("feedback-success");
+    setTimeout(() => this.html.classList.remove("feedback-success"), 1500);
+  }
+  flashError() {
+    this.html.classList.add("feedback-error");
+    setTimeout(() => this.html.classList.remove("feedback-error"), 1500);
+  }
 }
 
 class Block extends UIComponent {

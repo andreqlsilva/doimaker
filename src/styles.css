@@ -492,3 +492,36 @@ body.dark-mode .Pager > .EditableList .ListEntry.picked .TextualElement {
   color: #e6f7ff;
 }
 
+/* === BUTTON FEEDBACK ANIMATIONS === */
+
+@keyframes feedback-green {
+  0% { transform: scale(1); }
+  20% { 
+    background-color: #28a745; 
+    box-shadow: 0 0 15px #28a745; 
+    border-color: #28a745;
+    transform: scale(1.05); 
+  }
+  100% { transform: scale(1); }
+}
+
+@keyframes feedback-red {
+  0% { transform: scale(1); }
+  20% { 
+    background-color: #dc3545; 
+    box-shadow: 0 0 15px #dc3545; 
+    border-color: #dc3545;
+    transform: scale(1.05); 
+  }
+  100% { transform: scale(1); }
+}
+
+.feedback-success {
+  animation: feedback-green 1.5s ease-out;
+  color: white !important; /* Ensure text remains readable */
+}
+
+.feedback-error {
+  animation: feedback-red 1.5s ease-out;
+  color: white !important;
+}
