@@ -776,19 +776,32 @@ class DoiMaker {
   }
 
   get json() { return JSON.stringify(this.object); }
-//  save() {
-//    saveObject(this.object,"draftDoi");
-//  }
+  save() {
+    try {
+      saveObject(this.object,"draftDoi");
+      this.saveButton.flashSuccess();
+    } catch (err) {
+      console.error(err);
+      this.saveButton.flashError();
+    }
+  }
+  /* DEBUG VERSION:  
   save() {
     const json = JSON.stringify(this.object);
     console.log(json);
     localStorage.setItem("draftDoi", json);
     console.log("Saved.");
   }
+*/
   download() { downloadObject(this.object,"doi.json"); }
   resume() {
-    this.load(loadObject("draftDoi").declaracoes);
-    console.log("Resumed.");
+    try {
+      this.load(loadObject("draftDoi").declaracoes);
+      this.resumeButton.flashSuccess();
+    } catch (err) {
+      console.log(err);
+      this.resumeButton.flashError();
+    }
   }
   async upload() {
     const file = this.filePicker.file;
