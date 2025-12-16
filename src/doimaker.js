@@ -671,13 +671,6 @@ class DoiMaker {
     this.resumeButton.setAction(() => this.resume());
     this.uploadButton.setAction(() => this.filePicker.trigger());
     this.filePicker.setAction(async () => this.upload());
-    this.btnLine = new Row();
-    this.btnLine.add(this.saveButton);
-    this.btnLine.add(this.resumeButton);
-    this.btnLine.add(this.downloadButton);
-    this.btnLine.add(this.filePicker);
-    this.filePicker.hide();
-    this.btnLine.add(this.uploadButton);
     this.container = new TitledBlock("DOImaker");
     this.resetButton = new ControlButton("Reset");
     this.resetButton.addClass("ResetButton");
@@ -685,10 +678,15 @@ class DoiMaker {
     this.colorButton.addClass("ColorButton");
     this.resetButton.setAction(() => this.empty());
     this.colorButton.setAction(() => this.switchColor());
+    this.container.titleLine.add(this.saveButton);
+    this.container.titleLine.add(this.resumeButton);
+    this.container.titleLine.add(this.downloadButton);
+    this.container.titleLine.add(this.filePicker);
+    this.filePicker.hide();
+    this.container.titleLine.add(this.uploadButton);
     this.container.titleLine.add(this.resetButton);
     this.container.titleLine.add(this.colorButton);
     this.container.add(this.pager);
-    this.container.add(this.btnLine);
   }
   get view() { return this.container; }
   get object() {
