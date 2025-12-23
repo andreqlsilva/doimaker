@@ -648,15 +648,15 @@ class Ato extends DoiEntity {
 
 class DoiMaker {
   constructor() {
-    this.pager = new Pager("Atos");
+    this.pager = new Tabber("Atos");
     this.nav = this.pager.nav;
     this.entries = this.pager.nav.items;
     this.items = new Map();
     this.pager.addBtn.setAction(() => {
       const newAct = new Ato();
       this.items.set(newAct.view,newAct);
-      this.pager.addPage(newAct.view);
-      const newEntry = this.entries[this.nav.last];
+      const newEntry = this.pager.addPage(newAct.view);
+//      const newEntry = this.entries[this.nav.last];
       newEntry.delBtn.addAction(() => {
         this.items.delete(newAct.view); 
       });

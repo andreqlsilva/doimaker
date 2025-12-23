@@ -326,6 +326,209 @@ class Form extends Block {
   }
 }
 
+class DualBlock extends UIComponent {
+  static tag = "div";
+  static className = "DualBlock";
+  constructor() {
+    super();
+    const top = new Block();
+    this.setPane(top,"top");
+    this.html.appendChild(top.html);
+    const bottom = new Block();
+    this.setPane(bottom,"bottom");
+    this.html.appendChild(bottom.html);
+  }
+  setPane(pane,position) {
+    if (pane == null || !pane.ui)
+      throw new Error("Invalid pane.");
+    this[position]=pane;
+  }
+  setTop(pane) {
+    this.setPane(pane,'top');
+    this.html.replaceChild(pane.html, this.html.firstChild);
+  }
+  setBottom(pane) {
+    this.setPane(pane,'bottom');
+    this.html.replaceChild(pane.html, this.html.lastChild);
+  }
+}
+
+class Tab extends UIComponent {
+  static className = "Tab";
+  
+  constructor(title) {
+    super();
+    // A tab is just a label and a close button
+    this.label = new TextualElement(title);
+    this.delBtn = new ControlButton('-');
+    
+    this.html.appendChild(this.label.html);
+    this.html.appendChild(this.delBtn.html);
+    
+    // Self-reference for compatibility with Pager-like logic
+    this.line = this; 
+  }
+
+  get title() { return this.label.title; }
+  set title(val) { this.label.title = val; }
+}
+
+class TabStrip extends UIComponent {
+  static className = "TabStrip";
+
+  constructor(title) {
+    super();
+    this.items = [];
+    
+    // Header
+    this.header = document.createElement("div");
+    this.header.className = "TabHeader";
+    this.titleLabel = new H3Element(title);
+    this.addBtn = new ControlButton('+');
+    this.header.appendChild(this.titleLabel.html);
+    this.header.appendChild(this.addBtn.html);
+    this.html.appendChild(this.header);
+
+    // Container
+    this.tabContainer = document.createElement("div");
+    this.tabContainer.className = "TabContainer";
+    this.html.appendChild(this.tabContainer);
+  }
+
+  // === COMPATIBILITY FIX: The 'last' property ===
+  get last() { 
+    return this.items.length - 1; 
+  }
+
+  add(newTab) {
+    if (!newTab?.ui) throw new Error("Invalid tab.");
+    this.items.push(newTab);
+    this.tabContainer.appendChild(newTab.html);
+  }
+
+  // Remove by Index (Standard Block API)
+  remove(index) {
+    if (index < 0 || index >= this.items.length) return;
+    const item = this.items[index];
+    this.tabContainer.removeChild(item.html);
+    this.items.splice(index, 1);
+  }
+
+  // Remove by Object (Standard Block API)
+  removeItem(item) { 
+    this.remove(this.indexOf(item)); 
+  }
+  
+  indexOf(item) { return this.items.indexOf(item); }
+  
+  // Selection Logic
+  select(index) {
+    // ... (Your existing selection logic)
+     if (index < 0 || index >= this.items.length) return;
+    if (this.current >= 0 && this.items[this.current]) {
+      this.items[this.current].unpick();
+    }
+    this.items[index].pick();
+    this.current = index;
+  }
+  
+  reset() {
+    this.items.forEach(item => item.unpick());
+  }
+}
+
+class Tabber extends DualBlock {
+  static className = "Tabber";
+
+  constructor(title) {
+    super();
+    this.pages = new Map();
+    this.current = null;
+
+    // Slot 1: Navigation (Top)
+    this.nav = new TabStrip(title);
+    this.setTop(this.nav);
+    this.addBtn = this.nav.addBtn; // Expose for parent wiring
+
+    // Slot 2: Content (Bottom)
+    this.pane = new Block();
+    this.setBottom(this.pane);
+  }
+
+  get firstEntry() { return this.pages.keys().next().value; }
+
+  addPage(newPage) {
+    if (!newPage?.ui) throw new Error("Invalid page.");
+
+    // Create the Tab UI
+    const newTab = new Tab(this.nav.items.length + 1);
+    
+    // Wire Events
+    newTab.html.addEventListener("click", () => this.select(newTab));
+    newTab.delBtn.addAction(() => this.removePage(newTab));
+
+    // Store & Mount
+    this.nav.add(newTab);
+    this.pages.set(newTab, newPage);
+    this.pane.add(newPage);
+    
+    // Auto-select
+    this.select(newTab);
+
+    return newTab;
+  }
+
+  removePage(entry) { // 'entry' here is a Tab instance
+    if (entry && this.pages.has(entry)) {
+      // Remove Content
+      this.pane.removeItem(this.pages.get(entry));
+      
+      // Remove Tab
+      this.nav.remove(entry);
+      this.pages.delete(entry);
+      
+      // Renumber remaining tabs
+      this.nav.items.forEach((tab, i) => tab.title = i + 1);
+
+      // Handle Selection
+      this.current = null;
+      if (this.firstEntry) this.select(this.firstEntry);
+    }
+  }
+
+  select(entry) {
+    if (!entry || !this.pages.has(entry) || entry === this.current) return;
+
+    // Unselect old
+    if (this.current) {
+      this.current.unpick();
+      this.pages.get(this.current).hide();
+    }
+
+    // Select new
+    entry.pick();
+    this.pages.get(entry).show();
+    this.current = entry;
+  }
+  empty() {
+    // Create a copy of the keys so we can iterate while deleting
+    const allEntries = [...this.pages.keys()];
+    
+    allEntries.forEach(entry => {
+      // 1. Remove the content page from the main block
+      this.pane.removeItem(this.pages.get(entry));
+      
+      // 2. Remove the tab from the strip
+      this.nav.removeItem(entry);
+      
+      // 3. Clear the map reference
+      this.pages.delete(entry);
+    });
+    
+    this.current = null;
+  }
+}
+
 class DualPane extends UIComponent {
   static tag = "div";
   static className = "DualPane";

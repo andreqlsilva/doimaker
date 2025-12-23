@@ -79,6 +79,92 @@ body {
   margin-bottom: 10px;
 }
 
+
+/* === DUAL BLOCK (Vertical Stack) === */
+.DualBlock {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 0;
+}
+
+/* === TABBER SPECIFIC === */
+.Tabber > .TabStrip {
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+  padding: 5px 10px;
+}
+
+.Tabber > .Block { /* The Content Pane */
+  border-top: none;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  min-height: 200px;
+}
+
+/* === TAB STRIP === */
+.TabStrip {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+/* Title Area */
+.TabHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.TabHeader h3 { margin: 0; font-size: 1rem; color: #444; }
+
+/* The Row of Tabs */
+.TabContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* === THE TAB === */
+.Tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: #e9ecef;
+  border: 1px solid #ced4da;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s;
+}
+
+.Tab:hover { background: #dfe4ea; }
+
+/* Active State */
+.Tab.picked {
+  background: #fff;
+  border-color: #dee2e6;
+  position: relative;
+  margin-bottom: -1px; /* Cover the border */
+  z-index: 10;
+  box-shadow: 0 -2px 3px rgba(0,0,0,0.02);
+}
+.Tab.picked .TextualElement { color: #0d6efd; font-weight: 600; }
+
+/* Tab Close Button */
+.Tab .ControlButton {
+  width: 20px; height: 20px;
+  display: flex; justify-content: center; align-items: center;
+  padding: 0; border: none;
+  background: rgba(0,0,0,0.08);
+  border-radius: 3px;
+  color: #666;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.Tab .ControlButton:hover { background: #dc3545; color: white; }
+
 /* --- Children of a base DualPane --- */
 .DualPane > .Block {
   min-width: 0; /* Allows panes to shrink */
